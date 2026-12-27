@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FDF7F0">
+<title>动物塑测试 · 你的动物塑是谁</title>
+<meta name="description" content="20 题测出你的动物塑是谁：64 种动物从猫、老虎、狮子到海豚、鲸、树懒、考拉，看你的天性属于哪一只。">
+<style>
+  :root{
+    --bg:#FDF7F0;
+    --card:#FFFFFF;
+    --ink:#2E2622;
+    --sub:#8D7E73;
+    --accent:#C4553B;
+    --line:rgba(46,38,34,.09);
+    --shadow:0 10px 30px rgba(120,80,50,.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:480px;margin:0 auto;padding:0 18px 40px;min-height:100vh}
+  .view{display:none;animation:fade .35s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .btn{
+    display:block;width:100%;border:0;border-radius:999px;
+    background:var(--accent);color:#fff;font-size:17px;font-weight:600;
+    padding:16px;cursor:pointer;font-family:inherit;
+    box-shadow:0 8px 20px rgba(196,85,59,.28);transition:transform .12s ease,opacity .2s;
+  }
+  .btn:active{transform:scale(.985);opacity:.92}
+  .btn.ghost{background:#fff;color:var(--ink);box-shadow:var(--shadow);border:1px solid var(--line)}
+
+  /* ===== 首页 ===== */
+  .home-top{padding:34px 0 8px;text-align:center}
+  .kicker{font-size:12px;letter-spacing:.28em;color:var(--sub);text-transform:uppercase}
+  h1{font-size:34px;line-height:1.25;margin:12px 0 6px;letter-spacing:1px;white-space:nowrap}
+  h1 span{color:var(--accent)}
+  .lead{color:var(--sub);font-size:14px;margin:0 auto;max-width:310px}
+  .zoo{
+    display:grid;grid-template-columns:repeat(8,1fr);gap:6px;
+    margin:20px 0 8px;
+  }
+  .zoo i{
+    font-style:normal;font-size:19px;line-height:1;
+    height:40px;display:flex;align-items:center;justify-content:center;
+    background:#fff;border-radius:11px;box-shadow:0 3px 9px rgba(120,80,50,.07);
+    animation:float 3.6s ease-in-out infinite;
+  }
+  .zoo i:nth-child(2n){animation-delay:.4s}
+  .zoo i:nth-child(3n){animation-delay:.8s}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+  .card{background:var(--card);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+  .card .t{font-size:14.5px;font-weight:600}
+  .card .d{margin:8px 0 0;font-size:13.5px;color:var(--sub);line-height:1.7}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+  .chip{
+    font-size:12.5px;color:var(--ink);background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:7px 12px;
+  }
+  .chip b{color:var(--accent);font-weight:600}
+  .home-meta{
+    display:flex;justify-content:center;gap:16px;color:var(--sub);
+    font-size:12.5px;margin:18px 0 0;
+  }
+  .home-meta em{font-style:normal;color:var(--accent);font-weight:700;margin-right:3px}
+  .note{text-align:center;color:#B3A69C;font-size:11.5px;margin-top:14px;line-height:1.7}
+
+  /* ===== 答题 ===== */
+  .quiz-head{display:flex;align-items:center;gap:12px;padding:18px 0 10px}
+  .back{
+    width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1px solid var(--line);
+    background:#fff;color:var(--ink);font-size:16px;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+  }
+  .back[disabled]{opacity:.35;cursor:default}
+  .bar{flex:1;height:6px;border-radius:99px;background:#EAE0D6;overflow:hidden}
+  .bar>div{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#E0895C,#C4553B);transition:width .3s ease}
+  .count{font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums;min-width:40px;text-align:right}
+  .qtext{font-size:22px;line-height:1.45;font-weight:600;margin:22px 0 20px;letter-spacing:.3px}
+  .opts{display:flex;flex-direction:column;gap:11px}
+  .opt{
+    background:#fff;border:1px solid var(--line);border-radius:16px;
+    padding:16px 18px;font-size:15.5px;color:var(--ink);cursor:pointer;
+    box-shadow:0 4px 14px rgba(120,80,50,.05);transition:all .18s ease;
+    display:flex;align-items:center;gap:10px;
+  }
+  .opt .dot{
+    width:8px;height:8px;border-radius:50%;background:#E4D8CD;flex:0 0 8px;transition:all .18s;
+  }
+  .opt:active{transform:scale(.99)}
+  .opt.sel{background:#FDF0EA;border-color:#E9B9A8;box-shadow:0 6px 18px rgba(196,85,59,.14)}
+  .opt.sel .dot{background:var(--accent);transform:scale(1.25)}
+
+  /* ===== 结果 ===== */
+  .res-hero{
+    margin:16px -18px 0;padding:30px 18px 26px;border-radius:0 0 30px 30px;
+    text-align:center;position:relative;overflow:hidden;
+  }
+  .res-hero::after{
+    content:"";position:absolute;inset:auto -40px -70px auto;width:180px;height:180px;
+    border-radius:50%;background:rgba(255,255,255,.35);
+  }
+  .res-emoji{font-size:74px;line-height:1;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.10))}
+  .res-eyebrow{font-size:11.5px;letter-spacing:.3em;color:rgba(46,38,34,.55);margin-top:14px}
+  .res-name{font-size:34px;font-weight:800;letter-spacing:2px;margin:6px 0 4px}
+  .res-name small{font-size:15px;font-weight:600;letter-spacing:1px;opacity:.65}
+  .res-tag{font-size:14.5px;color:rgba(46,38,34,.72);padding:0 8px}
+  .res-sim{
+    display:inline-block;margin-top:14px;background:rgba(255,255,255,.75);
+    border-radius:999px;padding:6px 14px;font-size:12.5px;color:var(--ink);font-weight:600;
+  }
+  .res-keys{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .res-keys span{
+    background:rgba(255,255,255,.62);border-radius:8px;padding:4px 10px;font-size:12px;color:rgba(46,38,34,.8)
+  }
+  .sec{margin-top:22px}
+  .sec-h{font-size:13px;color:var(--sub);letter-spacing:.14em;margin:0 0 8px}
+  .sec p{margin:0 0 10px;font-size:15px;line-height:1.78;color:#3B322D}
+  .radar-wrap{background:#fff;border-radius:22px;padding:14px 6px 4px;box-shadow:var(--shadow);margin-top:8px}
+  .radar-wrap canvas{display:block;margin:0 auto;width:322px;height:322px;max-width:100%}
+  .lists{display:grid;grid-template-columns:1fr;gap:12px}
+  .list{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
+  .list h4{margin:0 0 8px;font-size:13px;color:var(--sub);font-weight:600;letter-spacing:.1em}
+  .list ul{margin:0;padding:0;list-style:none}
+  .list li{font-size:14.5px;padding:5px 0 5px 16px;position:relative;color:#3B322D}
+  .list li::before{content:"";position:absolute;left:0;top:14px;width:6px;height:6px;border-radius:50%;background:#D9B49E}
+  .list.good li::before{background:#8FAE8B}
+  .list.warn li::before{background:#D9967A}
+  .tipcard{
+    margin-top:18px;background:#F7EFE5;border-radius:18px;padding:18px 20px;
+    font-size:15px;color:#4A3C33;line-height:1.75;
+  }
+  .tipcard b{color:var(--accent)}
+  .share-wrap{margin-top:22px;text-align:center}
+  .share-hint{font-size:12px;color:var(--sub);margin:10px 0 0}
+  #shareBox img{width:100%;border-radius:18px;box-shadow:0 14px 34px rgba(120,80,50,.16);display:block}
+  .actions{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+  .footer{text-align:center;color:#BFB2A8;font-size:11px;margin-top:26px;line-height:1.8}
+
+  /* 答题页背景大 emoji */
+  .app{position:relative;z-index:1}
+  .wm{
+    position:fixed;right:-28px;bottom:-34px;font-size:190px;line-height:1;
+    opacity:.08;pointer-events:none;user-select:none;z-index:0;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== 视图：首页 ===== -->
+  <section id="view-home" class="view on">
+    <div class="home-top">
+      <div class="kicker">ANIMAL PERSONA</div>
+      <h1>你的<span>动物塑</span>是谁</h1>
+    </div>
+
+    <div class="zoo" id="zoo"></div>
+
+    <div class="home-meta">
+      <div><em>20</em>道题</div>
+      <div><em>64</em>种动物</div>
+      <div><em>3</em>分钟</div>
+    </div>
+
+    <div style="margin-top:20px">
+      <button class="btn" id="startBtn">开始测试</button>
+    </div>
+    <p class="note">纯娱乐测试 · 不收集任何个人信息 · 结果仅在本机生成</p>
+  </section>
+
+  <!-- ===== 视图：答题 ===== -->
+  <section id="view-quiz" class="view">
+    <div class="quiz-head">
+      <button class="back" id="backBtn" aria-label="上一题">‹</button>
+      <div class="bar"><div id="barFill"></div></div>
+      <div class="count" id="countText">1/20</div>
+    </div>
+    <h2 class="qtext" id="qText"></h2>
+    <div class="opts" id="opts"></div>
+    <div class="wm" id="wm">🐾</div>
+  </section>
+
+  <!-- ===== 视图：结果 ===== -->
+  <section id="view-result" class="view">
+    <div class="res-hero" id="resHero">
+      <span class="res-emoji" id="resEmoji">🐱</span>
+      <div class="res-eyebrow">你的动物塑是</div>
+      <div class="res-name" id="resName">猫<small>塑</small></div>
+      <div class="res-tag" id="resTag"></div>
+      <div class="res-sim" id="resSim"></div>
+      <div class="res-keys" id="resKeys"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h">性 格 底 色</div>
+      <p id="resTone"></p>
+    </div>
+
+    <div class="radar-wrap">
+      <canvas id="radar" width="644" height="644"></canvas>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h">和 你 相 处</div>
+      <p id="resWith"></p>
+    </div>
+    <div class="sec">
+      <div class="sec-h">在 工 作 里</div>
+      <p id="resWork"></p>
+    </div>
+    <div class="sec">
+      <div class="sec-h">遇 到 压 力</div>
+      <p id="resStress"></p>
+    </div>
+    <div class="sec">
+      <div class="sec-h">在 感 情 里</div>
+      <p id="resLove"></p>
+    </div>
+
+    <div class="lists" style="margin-top:20px">
+      <div class="list good">
+        <h4>你 的 强 项</h4>
+        <ul id="resStrong"></ul>
+      </div>
+      <div class="list warn">
+        <h4>你 的 盲 点</h4>
+        <ul id="resBlind"></ul>
+      </div>
+    </div>
+
+    <div class="tipcard" id="resTip"></div>
+
+    <div class="share-wrap">
+      <div class="sec-h" style="margin-top:0">保 存 你 的 结 果 卡</div>
+      <div id="shareBox"></div>
+      <p class="share-hint">长按图片即可保存到相册</p>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="againBtn">再测一次</button>
+      <button class="btn ghost" id="homeBtn">回到首页</button>
+    </div>
+    <p class="footer">动物塑测试 · 20 题版 · 64 种动物<br>仅供娱乐，不构成任何性格测评结论</p>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================
+   1. 八维 + 气质标签
+   独立 热情 理性 敏感 行动力 社交 掌控 松弛
+   ========================================================= */
+var DIMS = ['独立','热情','理性','敏感','行动力','社交','掌控','松弛'];
+var TAGS = ['冷感','粘人','好胜','治愈','审美','神秘','务实','文艺','野性','机灵'];
+
+/* =========================================================
+   2. 64 种动物：dims 为理想八维画像，tags 为气质标签
+   ========================================================= */
+var ANIMALS = {
+  cat:{name:'猫',emoji:'🐱',keys:['独立','挑人','慢热'],tags:[0,4],
+    tag:'看起来高冷，其实一直在挑人', grad:['#F7E9DA','#EFD2BC'], accent:'#B4663F',
+    dims:[88,55,62,70,52,42,58,68],
+    tone:'你不是不好接近，是懒得对所有人都好接近。一个人待着对你是充电，不是孤单；别人眼里的疏离，是你给自己留的一块谁也别进来的地方。',
+    with:'生人面前话不多，熟了会突然很黏，还爱嘴上损你两句。要的是自在，不是热闹。',
+    work:'独立交付能力强，讨厌被反复盯着改，也受不了没结论的会。给你目标和空间，你自己会搞定。',
+    stress:'先安静，退回壳里把情绪消化完再出来。这个时候别逼你说话。',
+    love:'慢热、挑剔、要空间。看着不上心，其实在用很细的方式照顾人。',
+    strong:['一个人也能把事推着走','看人准，知道谁值得深交','有自己稳定的审美和节奏','不轻易被别人的情绪带跑'],
+    blind:['太习惯自己扛，开口求助像认输','情绪上来时会用冷淡把人推远'],
+    tip:'你不必对所有人热情，但值得的人，值得你多解释一句。'},
+
+  tiger:{name:'老虎',emoji:'🐯',keys:['气场','护短','要面子'],tags:[8,2],
+    tag:'平时可以不说话，但位置得坐主位', grad:['#F9E4CC','#EFC79B'], accent:'#A9601F',
+    dims:[82,55,72,45,88,40,92,35],
+    tone:'你有很强的领地感。不惹事，也不怕事；看着安静，其实一直在评估谁值得认真对待，谁可以不必客气。',
+    with:'对信任的人讲义气，对其他人保持距离。最讨厌别人替你做决定。',
+    work:'攻坚型选手，敢接别人不敢接的活，也要求绝对的话语权。',
+    stress:'会变得更硬，不允许自己示弱。扛过去之后，才允许自己累。',
+    love:'保护欲强，认定就很久。但不喜欢被试探，也不喜欢被控制。',
+    strong:['气场足，镇得住场','决断快，敢承担','护短，对自己人极好','抗压强，越难越挺'],
+    blind:['太要面子，宁可硬扛','强势时会压到别人的感受'],
+    tip:'你不必每次都赢，偶尔低一次头，关系会松很多。'},
+
+  lion:{name:'狮子',emoji:'🦁',keys:['主角','大方','要认可'],tags:[2,8],
+    tag:'天生的主角，走到哪都想把场子撑起来', grad:['#FBE8D2','#F0CFA6'], accent:'#A9701F',
+    dims:[70,72,68,42,80,72,94,38],
+    tone:'你不太适应被安排，习惯站在能看到全局的位置。表面松弛，其实对体面和认可非常在意。',
+    with:'大方、爽快、爱请客，也爱被需要。不太会示弱，但很会照顾人。',
+    work:'带团队、定方向，靠气场压住混乱。适合需要拍板的位置。',
+    stress:'会硬撑，把压力变成更强的表现欲，越被看见越不能塌。',
+    love:'热烈、独占、要面子。需要对方给台阶，也需要你偶尔放软。',
+    strong:['领导力强，能带人','大方不抠，人缘好','抗压，越难越挺','有担当，出事会站出来'],
+    blind:['太在意面子，不肯认输','容易忽略别人的情绪细节'],
+    tip:'你不用一直站在中间，退半步也不会掉价。'},
+
+  leopard:{name:'豹',emoji:'🐆',keys:['野心','快','强势'],tags:[8,2],
+    tag:'想要，就去拿', grad:['#F7E7D3','#EBCBA4'], accent:'#A96B2F',
+    dims:[84,50,70,40,95,58,80,32],
+    tone:'强势、直接、效率高。你不喜欢等，也不喜欢解释，看见目标第一反应是动起来，而不是先讨论可行性。',
+    with:'爽快、不绕弯，喜欢就是喜欢。跟你相处省心，但节奏慢的人会跟不上。',
+    work:'冲刺型选手，能啃硬骨头，也容易被重复琐事磨掉耐心。',
+    stress:'加速，用更强的行动压过去。但硬撑会反噬。',
+    love:'主动、热烈、有占有欲，最受不了拖拖拉拉。',
+    strong:['决断快，敢拍板','行动力强，想到就做','抗压，越难越来劲','敢承担，出事不躲'],
+    blind:['太急，容易忽略别人的感受','不服输，把自己耗干也不说累'],
+    tip:'你跑得很快，但真正值得的东西，通常需要等一等。'},
+
+  panther:{name:'黑豹',emoji:'🐈‍⬛',keys:['独行','冷静','藏得深'],tags:[0,5],
+    tag:'安静，但每一步都在算', grad:['#E8E6E8','#CFC9CE'], accent:'#4C4750',
+    dims:[92,38,72,60,78,25,85,50],
+    tone:'独、冷静、有分寸。你不太表达，也不轻易让人靠近，可一旦出手，通常已经在心里演练过很多遍。',
+    with:'有距离感但不冷漠，说话有分量。不喜欢被追问，也不喜欢解释自己。',
+    work:'擅长独立作战和长期布局，讨厌被人打断节奏。',
+    stress:'更沉默，独自消化，然后突然把事做完。',
+    love:'谨慎、慢热、要求高。信任建立得很慢，但一旦建立就很牢。',
+    strong:['冷静，几乎不慌','判断准，看人很透','能忍，沉得住','执行力强，说到做到'],
+    blind:['太封闭，别人进不来','习惯隐藏，让人猜不透'],
+    tip:'你不是必须一个人，偶尔让人看见你，也不会失去掌控。'},
+
+  dog:{name:'金毛',emoji:'🐕',keys:['热情','忠诚','心软'],tags:[1,3],
+    tag:'把关系当回事的那种人', grad:['#FBEBD6','#F5D6B4'], accent:'#B4743F',
+    dims:[38,96,42,72,72,82,40,70],
+    tone:'热情、直接、藏不住事。你对人的好是有温度的，也很容易被一点小事戳中。',
+    with:'秒回消息，记得住细节，会主动问一句到家了吗。你给的情绪价值，很多人学不来。',
+    work:'团队里的粘合剂，愿意补位、愿意多做一点。小心把所有人的活都接了。',
+    stress:'找人说话，或者出去跑一圈。一个人闷着只会更难受。',
+    love:'忠诚、专一、愿意付出。但会患得患失，需要对方明确回应。',
+    strong:['情绪价值高，让人有安全感','执行力强，答应就落地','对关系有耐心','对人真诚，没什么算计'],
+    blind:['太在意别人的反应，一句冷话影响一天','不会拒绝，把自己一点点耗掉'],
+    tip:'你不必对所有人都好，先照顾好自己，再照顾别人。'},
+
+  wolf:{name:'狼',emoji:'🐺',keys:['目标感','硬气','独行'],tags:[8,5],
+    tag:'认准了就不回头', grad:['#EFEDE6','#D9D1C3'], accent:'#6E6152',
+    dims:[86,45,78,52,90,42,74,38],
+    tone:'目标感强、耐得住、不太需要陪伴。你能一个人把很难的事扛到底，也不太爱解释自己为什么这么做。',
+    with:'话不多，但说出来的都有分量。答应的事一定做到，信你的人非常信你。',
+    work:'结果导向、抗压强、敢扛事。适合开拓、攻坚、需要硬骨头的位置。',
+    stress:'硬扛。要么解决它，要么熬过去。几乎不求助，这是你最大的隐形消耗。',
+    love:'忠诚但笨拙，爱意都藏在行动里，需要对方读懂你的沉默。',
+    strong:['意志力强，能熬过最难那段','抗压，越难越清醒','执行力高，说到做到','关键时刻靠得住'],
+    blind:['太独立，把求助当成软弱','情绪不表达，别人根本猜不到'],
+    tip:'你可以一个人走很远，但有人同行，路会轻一点。'},
+
+  fox:{name:'狐狸',emoji:'🦊',keys:['机敏','会说话','想得多'],tags:[9,0],
+    tag:'脑子转得比嘴还快', grad:['#FBE6DA','#F3C9B4'], accent:'#B85B39',
+    dims:[66,66,82,62,76,76,72,55],
+    tone:'机敏、会看人、会掂量轻重。你不喜欢硬碰硬，更擅长找到那条最省力又最体面的路。',
+    with:'有趣、话多、接梗很快，也很会安慰人。真正在意的事，只跟极少数人讲。',
+    work:'资源整合型选手，擅长协调、谈判、把关系理顺。',
+    stress:'迅速找方案，把大问题拆小。拆不动就开始想别的出口。',
+    love:'会撩、会哄、懂分寸，最受不了被糊弄。',
+    strong:['应变快，临场不慌','看得懂局势和人心','表达强，能说到点上','懂人情世故，会办事'],
+    blind:['习惯绕一下，显得不够真诚','心思太多，绕到最后自己也累'],
+    tip:'有些话直说威力更大，不是每次都需要拐弯。'},
+
+  shiba:{name:'柴犬',emoji:'🐶',keys:['有原则','口是心非','好笑'],tags:[0,3],
+    tag:'有自己的原则，也有自己的脾气', grad:['#FAEBDC','#F0D6B8'], accent:'#B07A45',
+    dims:[62,62,58,52,55,52,55,85],
+    tone:'看着憨，其实很有主见。你不太爱凑热闹，但该在的时候一定在；表面随和，底线很清楚。',
+    with:'靠谱、好笑、不黏人。熟了会发现你嘴上不饶人，心里全是软的。',
+    work:'稳定输出型，不喜欢被临时改需求，也不喜欢被人盯着。',
+    stress:'假装没事，自己慢慢缓过来，不太愿意麻烦别人。',
+    love:'慢热、别扭、口是心非，但一直在。',
+    strong:['有原则，不随大流','稳定靠谱','有分寸，不越界','自带幽默感'],
+    blind:['口是心非，容易被误会','不愿麻烦人，什么都自己扛'],
+    tip:'你在意就说出来，没人能一直猜对。'},
+
+  raccoon:{name:'浣熊',emoji:'🦝',keys:['好奇','灵活','留一手'],tags:[9,6],
+    tag:'什么都想试试，什么都想留一手', grad:['#EFEAE2','#DAD0C2'], accent:'#6F6252',
+    dims:[70,60,78,55,72,62,68,72],
+    tone:'灵活、好奇、会钻空子。你对规则的态度是能绕就绕，对新鲜事的兴趣永远大于对稳定的兴趣。',
+    with:'有趣、点子多、不按套路。跟你玩很上头，跟你办事要盯进度。',
+    work:'变通型，擅长临时救场和找资源，不擅长按流程做重复的事。',
+    stress:'先找点乐子缓一下，或者干脆换个方法绕过去。',
+    love:'轻松、会撩、怕无聊，需要有人陪你一起闹。',
+    strong:['脑子活，点子多','上手快','会找资源，路子广','有幽默感'],
+    blind:['三分钟热度','用绕过去回避真正的问题'],
+    tip:'你什么都能做一点，挑一件做透会更厉害。'},
+
+  bear:{name:'熊',emoji:'🐻',keys:['稳','慢热','耐性好'],tags:[3,6],
+    tag:'慢半拍，但从来不掉队', grad:['#F3EAE0','#E3D2C2'], accent:'#8A6A4F',
+    dims:[70,58,64,55,38,50,58,80],
+    tone:'稳、耐、不爱折腾。你的节奏比大多数人慢半拍，可一旦动起来，很少半途而废。',
+    with:'让人放松，不评判，不催。跟你待着不用表演，也不用想下一句说什么。',
+    work:'靠得住，能长期扛同一件事。不适合天天换方向的环境。',
+    stress:'先睡一觉，或者吃点好的，用缓一缓来消化。',
+    love:'慢热、长情、不玩花样，要的是安稳。',
+    strong:['情绪稳定，不轻易崩','耐性好，能长期做一件事','让人安心，有托底感','活得踏实，不攀比'],
+    blind:['太慢，有些机会真的等不到你','懒得表达，被误会成不在意'],
+    tip:'稳是你的底牌，但偶尔快一步，会看到完全不一样的风景。'},
+
+  panda:{name:'熊猫',emoji:'🐼',keys:['佛系','松弛','治愈'],tags:[3,6],
+    tag:'佛系天花板，但有自己的节奏', grad:['#F0EEE8','#DDD8CE'], accent:'#6B675F',
+    dims:[50,58,45,55,20,55,25,95],
+    tone:'松弛、无害、不争。你对世界的要求很低，对舒服的要求很高；别人争的东西，你常常觉得没必要。',
+    with:'好相处、不添麻烦、自带治愈感。跟你待着压力会变小。',
+    work:'需要被推一下才动，但做起来质量不差。不适合高压环境。',
+    stress:'躺平式消化，睡一觉，世界就好了。',
+    love:'随缘、慢、要安全感，不太主动。',
+    strong:['松弛，不内耗','好相处，谁都喜欢','有治愈感','心态稳，不容易崩'],
+    blind:['能动性低，机会容易溜走','习惯性逃避冲突'],
+    tip:'你不需要争，但想要的东西，还是要伸手。'},
+
+  polarbear:{name:'北极熊',emoji:'🐻‍❄️',keys:['耐寒','独立','不喊累'],tags:[0,8],
+    tag:'一个人，在很冷的地方也能活', grad:['#EEF1F2','#D6DEE3'], accent:'#5C6A72',
+    dims:[88,40,70,45,66,30,72,55],
+    tone:'冷、硬、耐。你不需要热闹，也不怕孤独，别人觉得难熬的安静，对你来说是常态。',
+    with:'话少、边界清楚、不主动也不敷衍。熟了才知道你其实很稳。',
+    work:'能长期在高压、无人支援的环境里独立作战。',
+    stress:'硬扛，越冷越清醒，几乎不喊累。',
+    love:'克制、慢热、不表达，爱意藏在长期陪伴里。',
+    strong:['耐受强，扛得住','独立，不依赖','冷静，不慌','可靠，答应就做到'],
+    blind:['太冷，别人靠近不了','不会表达需求'],
+    tip:'你不需要变热，但可以偶尔说一句我需要你。'},
+
+  deer:{name:'鹿',emoji:'🦌',keys:['细腻','安静','共情'],tags:[7,4],
+    tag:'很安静，但什么都感觉得到', grad:['#F2EEE2','#E2DCC6'], accent:'#8A7B4F',
+    dims:[50,55,45,95,35,30,30,75],
+    tone:'敏感、细腻、对环境要求高。人多的地方你会自动缩小存在感，可你接收到的信息比谁都多。',
+    with:'温柔、好说话，记得住别人的喜好。不抢话，但一开口正好是对方最想听的那句。',
+    work:'细致、靠谱、审美在线。强对抗的环境会消耗你。',
+    stress:'先僵住，然后慢慢退回安全区。需要时间，也需要不被追问。',
+    love:'慢、慎重、怕受伤。一旦投入，会把对方的情绪当成自己的事。',
+    strong:['共情力强，能接住别人','对细节敏感','有审美判断','真诚，不玩套路'],
+    blind:['容易被别人的情绪带走','有话不说，指望对方自己猜'],
+    tip:'敏感是天赋，但你不必为所有人的情绪负责。'},
+
+  rabbit:{name:'兔',emoji:'🐰',keys:['温柔','警觉','想太多'],tags:[1,3],
+    tag:'软，但一直留着一份警觉', grad:['#FBEFF1','#F3DCE2'], accent:'#B2607A',
+    dims:[35,76,44,88,38,55,28,60],
+    tone:'温和、谨慎、想得远。你不是没主见，是先确认安全才敢往前走。被好好对待的时候，你会变得非常亮。',
+    with:'好脾气、会照顾人、很少添麻烦。但心里有一本很细的账。',
+    work:'认真、细致、不抢功。需要稳定的环境和明确的规则。',
+    stress:'容易焦虑、反复想、睡不好。最有效的是有人陪你把事拆开。',
+    love:'需要确定感。一句我在，比一百句情话有用。',
+    strong:['细心，别人忽略的你看见','好相处，让人放松','有分寸，不越界','对在意的人很体贴'],
+    blind:['想太多，把可能性当事实','太怕麻烦别人，什么都自己硬撑'],
+    tip:'你不是脆弱，只是需要一点确定感才敢跑。'},
+
+  squirrel:{name:'松鼠',emoji:'🐿️',keys:['plan','焦虑','靠谱'],tags:[6,9],
+    tag:'一边焦虑，一边疯狂准备', grad:['#F6EADB','#E8D2B9'], accent:'#96713D',
+    dims:[55,68,70,75,90,60,72,25],
+    tone:'你受不了一切没准备好的状态。计划、备份、囤货、预案，是你对抗不确定的方式。',
+    with:'贴心、会照顾人、爱操心，也容易把别人的事当成自己的事。',
+    work:'执行力强、细节到位，是最不容易翻车的那种人。',
+    stress:'疯狂列清单、疯狂准备，用忙碌压住焦虑。',
+    love:'认真、长情、有点控制欲，最怕对方不靠谱。',
+    strong:['计划性强，很少翻车','执行力高','靠谱，交给他放心','细心周到'],
+    blind:['焦虑前置，累在自己','什么都想抓，反而抓不住重点'],
+    tip:'你准备得够多了，试着相信一次差不多就行。'},
+
+  hamster:{name:'仓鼠',emoji:'🐹',keys:['宅','自给自足','慢热'],tags:[1,6],
+    tag:'小小一只，活在自己的小世界里', grad:['#FAEDE3','#F1D8C4'], accent:'#B08055',
+    dims:[48,68,45,78,30,48,22,75],
+    tone:'宅、软、自给自足。你的世界不大，但很舒服；不太想出门，也不太想被打扰。',
+    with:'慢热、好哄、熟了很黏。朋友不多，但都很久。',
+    work:'安稳输出型，喜欢熟悉流程，不喜欢被推到台前。',
+    stress:'缩起来、吃点东西、睡一觉，自己就好了。',
+    love:'被动、需要被主动、要安全感。',
+    strong:['好相处，不添麻烦','稳定，情绪不飘','知足，不攀比','有点可爱'],
+    blind:['太习惯待着不动','不主动，容易错过'],
+    tip:'你的小世界很好，但偶尔开个门，会有惊喜。'},
+
+  hedgehog:{name:'刺猬',emoji:'🦔',keys:['防御','嘴硬','心软'],tags:[0,7],
+    tag:'外面是刺，里面是软的', grad:['#F3EDE4','#DFD3C3'], accent:'#836B54',
+    dims:[72,52,60,85,45,30,45,55],
+    tone:'防御感强，先竖起刺再说话。你不是难相处，是被伤过之后学会了先保护自己。',
+    with:'嘴上不饶人，心里很在意。要靠近你，得先证明你不会伤害你。',
+    work:'谨慎、敏感、对不公平反应强烈，不太会拍马屁。',
+    stress:'更刺、更沉默，把所有人推远，然后一个人缓。',
+    love:'慢、警惕、口是心非，一旦放下防备就很真。',
+    strong:['有原则，不肯将就','观察敏锐','真诚，不演','护自己人'],
+    blind:['刺太密，好人也被扎走','用攻击掩盖脆弱'],
+    tip:'你可以收起一半的刺，剩下的一半留着也够。'},
+
+  owl:{name:'猫头鹰',emoji:'🦉',keys:['理性','清醒','话少'],tags:[0,5],
+    tag:'看得最清楚的那个，只是不说', grad:['#EDE9E2','#DAD3C6'], accent:'#7A6A55',
+    dims:[82,32,95,60,48,28,68,58],
+    tone:'理性、克制、独立。习惯先想清楚再开口，别人觉得你冷，其实你只是不想说那些没用的话。',
+    with:'不废话但说得准。你给的答案，往往比安慰更有用。',
+    work:'分析型、专业型，能沉下去把一件事做深。',
+    stress:'沉默、熬夜、把事情想透。代价是身体先报警。',
+    love:'慢、笨拙、不擅长表达，在意都写在细节里。',
+    strong:['判断力准，不被情绪带偏','专业深，能沉住','冷静，越乱越清醒','逻辑清楚，讲得明白'],
+    blind:['太理性，容易忽略情绪','话太少，被当成不在乎'],
+    tip:'有时候一句我懂你，比一个正确答案更有用。'},
+
+  eagle:{name:'鹰',emoji:'🦅',keys:['视野','决断','要求高'],tags:[2,5],
+    tag:'站得高，看得远，也懒得解释', grad:['#EFEADF','#D8CEBA'], accent:'#7A6743',
+    dims:[88,45,82,48,82,35,90,40],
+    tone:'目标清晰、视野高、要求高。你不喜欢在细节里纠缠，更在意方向和结果。',
+    with:'干脆、有主见、不闲聊。跟你做事很痛快，跟你交心需要时间。',
+    work:'战略型、决策型，适合定方向、拿结果。',
+    stress:'抽离出来看全局，用这不算什么压住情绪。',
+    love:'克制、不掉价、要求对等，不太会哄人。',
+    strong:['视野高，看得远','决断力强','目标感强','抗压'],
+    blind:['要求太高，容易看不上别人','抽离太快，显得冷'],
+    tip:'你可以要求高，但也给别人一点成长的时间。'},
+
+  swan:{name:'天鹅',emoji:'🦢',keys:['审美','体面','挑剔'],tags:[4,0],
+    tag:'有点洁癖，也有点要体面', grad:['#F2F0EC','#DFDCD4'], accent:'#6E6A62',
+    dims:[78,42,74,72,52,42,74,52],
+    tone:'审美在线、要求高、在意形象。你受不了一切粗糙、将就和差不多就行。',
+    with:'有分寸、有距离、好看得体。不喜欢喧闹，也不喜欢被冒犯。',
+    work:'品质型选手，做出来的东西要有质感，慢一点也要好看。',
+    stress:'保持体面，自己消化，不太愿意让人看到狼狈。',
+    love:'挑、慢、执着，一旦认定就很久。',
+    strong:['审美高，有品位','有分寸，不越界','自律','有质感'],
+    blind:['太在意体面，活得累','挑剔，容易把人推开'],
+    tip:'你可以允许自己偶尔不体面，没人会因此看低你。'},
+
+  penguin:{name:'企鹅',emoji:'🐧',keys:['靠谱','团队','守规矩'],tags:[6,3],
+    tag:'团队里最靠谱的那一个', grad:['#E9EFF2','#CFDDE4'], accent:'#4C6E7E',
+    dims:[55,68,62,58,55,62,52,68],
+    tone:'务实、守规矩、耐得住。你不抢风头，但事情离了你会散。',
+    with:'稳定、好合作、讲义气，认准的人会一直站在你这边。',
+    work:'团队型、执行型，擅长把流程跑顺、把坑填上。',
+    stress:'按部就班解决，一件一件来，靠秩序对抗焦虑。',
+    love:'认真、稳定、长情，不太会花言巧语。',
+    strong:['靠谱，交给他放心','团队意识强','耐性好','执行力稳'],
+    blind:['太守规矩，不敢越界','委屈自己成全大局'],
+    tip:'你不需要总当那个撑住全场的人。'},
+
+  parrot:{name:'鹦鹉',emoji:'🦜',keys:['话多','机灵','热场'],tags:[9,3],
+    tag:'嘴比脑子快，场子靠你热', grad:['#E7F1E7','#CBDFC8'], accent:'#4E7A50',
+    dims:[60,88,55,60,70,90,55,50],
+    tone:'外向、话多、机灵。你的表达欲很强，也确实是那个能把尴尬化解掉的人。',
+    with:'会聊、会玩、反应快，跟你在一起不会冷场。',
+    work:'沟通型，适合对外、协调、把信息传清楚。',
+    stress:'找人说、说出来，用说话消化情绪。',
+    love:'表达直接、需要回应，最怕被冷处理。',
+    strong:['表达强，说得清楚','会活跃气氛','反应快','交际面广'],
+    blind:['说太多，容易失言','用热闹盖住不安'],
+    tip:'你不必一直说，沉默也不会让你失去位置。'},
+
+  peacock:{name:'孔雀',emoji:'🦚',keys:['表现欲','审美','自信'],tags:[4,2],
+    tag:'我就是想被看见', grad:['#E8EDF1','#CFDCE6'], accent:'#3F6B84',
+    dims:[60,78,55,72,62,80,78,45],
+    tone:'表现欲强、要认可、有审美。你不甘心做背景，也确实是那个会被记住的人。',
+    with:'有魅力、会打扮、爱被夸。跟你在一起很有面子。',
+    work:'适合需要展示和对外的工作，能把成果讲得漂亮。',
+    stress:'更要维持形象，越被看见越不能塌。',
+    love:'需要被欣赏、被公开肯定，冷落会迅速消耗你。',
+    strong:['表现力强','审美在线','自信','有感染力'],
+    blind:['太需要认可，被评价绑架','重面子，轻感受'],
+    tip:'你本来就值得被看见，不用每次都用尽力证明。'},
+
+  dove:{name:'鸽子',emoji:'🕊️',keys:['温和','怕冲突','体贴'],tags:[3,7],
+    tag:'不想争，只想大家都好好的', grad:['#F5F2EC','#E4DED2'], accent:'#7C7263',
+    dims:[45,82,50,75,45,65,30,75],
+    tone:'温和、柔软、怕冲突。你宁愿自己退一步，也不想把关系弄僵。',
+    with:'好说话、体贴、没什么攻击性，是大家的安全区。',
+    work:'协调型，能把矛盾揉平，但不擅长争取自己的利益。',
+    stress:'先安抚别人，最后才处理自己的情绪。',
+    love:'付出型、怕失去，容易委屈自己。',
+    strong:['温柔，好相处','共情强','会化解冲突','让人安心'],
+    blind:['太怕冲突，长期委屈自己','界限模糊，被消耗'],
+    tip:'和平不是靠你一个人让出来的。'},
+
+  dolphin:{name:'海豚',emoji:'🐬',keys:['会来事','热情','敏感'],tags:[3,9],
+    tag:'场子里最会接住人的那个', grad:['#E4EFF2','#C9E0E8'], accent:'#3F7F94',
+    dims:[45,90,62,66,76,96,52,58],
+    tone:'热情、外向、聪明。你天生会读气氛，也知道怎么让所有人都舒服。',
+    with:'会聊、会玩、会照顾落单的人。朋友很多，但你自己知道谁是真的。',
+    work:'沟通型、协调型，适合对外和带团队。',
+    stress:'找人聊、出去动一动。独处太久你会更低落。',
+    love:'表达直接、需要回应、也需要新鲜感。',
+    strong:['社交强，几乎不冷场','共情好','表达清楚','能把气氛盘活'],
+    blind:['太在意别人喜不喜欢你','用热闹盖住自己的低落'],
+    tip:'你的热闹很珍贵，但你也需要有人认真听你说。'},
+
+  whale:{name:'鲸',emoji:'🐋',keys:['深沉','慢','有思想'],tags:[7,5],
+    tag:'很深的一个人，平时不浮上来', grad:['#E3EBF1','#C6D8E4'], accent:'#3C6180',
+    dims:[78,75,72,85,30,42,50,75],
+    tone:'深沉、共情、慢热。你想的事比说出来的多得多，情绪也都在很深的地方。',
+    with:'安静、包容、懂得多。跟你聊一次，比跟别人聊十次有用。',
+    work:'适合需要深度和长期投入的事，讨厌被催、被打断。',
+    stress:'沉下去，一个人消化很久，表面看不出。',
+    love:'认真、投入、慢，一旦进来就很难离开。',
+    strong:['共情深，能懂人','有思想','包容','耐得住'],
+    blind:['太沉，别人以为你没事','情绪积太久，一次爆发'],
+    tip:'你不需要一个人潜那么深，浮上来换口气。'},
+
+  otter:{name:'水獭',emoji:'🦦',keys:['好玩','手巧','三分钟热度'],tags:[9,3],
+    tag:'认真玩，也认真活', grad:['#EAF1E4','#CFE0C6'], accent:'#5F8256',
+    dims:[50,88,52,62,82,88,45,80],
+    tone:'好玩、松弛、有点上头。你能在任何环境里找到乐子，也能把无聊的事做出花样。',
+    with:'自带气氛、手很巧、点子多。跟你在一起，时间过得很快。',
+    work:'创意型、灵活、上手快，短板在收尾。',
+    stress:'转移注意力，找点新鲜事。小心用玩来逃。',
+    love:'轻松、有趣、怕沉闷，需要对方也愿意一起玩。',
+    strong:['创意多，不服常规','手巧，动手强','感染力足','学得快'],
+    blind:['三分钟热度','用热闹回避真正的问题'],
+    tip:'你不缺快乐，缺的是把一件事做到底的耐心。'},
+
+  shark:{name:'鲨鱼',emoji:'🦈',keys:['锋利','目标','不留情'],tags:[8,0],
+    tag:'目标出现的时候，别的都不重要', grad:['#E7EDEE','#CBD8DC'], accent:'#45646C',
+    dims:[85,42,78,38,92,45,88,30],
+    tone:'冷、快、狠。你不太讲情面，也不太爱解释，看见猎物就直线过去。',
+    with:'直接、锋利、不装。跟你相处压力不小，但很真实。',
+    work:'结果型选手，适合竞争激烈、看数字的地方。',
+    stress:'更强的攻击性，把压力转成推进力。',
+    love:'强烈、占有、不细腻，容易伤到人。',
+    strong:['目标感强','果断','抗压','不怕冲突'],
+    blind:['太锋利，伤人不自知','只看结果，忽略关系'],
+    tip:'你不必对所有人锋利，柔软一点也不会变弱。'},
+
+  octopus:{name:'章鱼',emoji:'🐙',keys:['多线程','敏感','聪明'],tags:[9,5],
+    tag:'八只手，同时抓八件事', grad:['#F3EAEA','#E2CFD2'], accent:'#8B5A62',
+    dims:[72,55,88,80,70,45,82,40],
+    tone:'聪明、敏感、多线并行。你的注意力是发散的，能同时处理很多信息，也容易累。',
+    with:'反应快、会照顾人、有点神经质。跟你聊天，信息量很大。',
+    work:'多线程型，擅长救火和跨领域的事，风险是都不深。',
+    stress:'越紧张越抓得多，最后被自己拖住。',
+    love:'会察言观色、想得多、容易内耗。',
+    strong:['学习快','能多线程处理','敏感，信息灵','应变强'],
+    blind:['什么都想抓，精力分散','想太多，自己内耗'],
+    tip:'你可以松开几只手，专心抓最重要的那一个。'},
+
+  seal:{name:'海豹',emoji:'🦭',keys:['软','亲和','有点懒'],tags:[3,1],
+    tag:'软软的一团，谁都想捏一下', grad:['#EDF1F0','#D5E0DC'], accent:'#4E7268',
+    dims:[48,80,48,70,40,65,30,88],
+    tone:'温和、无害、有点懒。你对世界没什么攻击性，也不太想争什么。',
+    with:'好相处、爱撒娇、让人想照顾你。你也很会照顾别人的心情。',
+    work:'氛围担当，做事需要被推一下，但配合度很高。',
+    stress:'瘫着、放空、等人来捞你。',
+    love:'需要被宠、被哄、被陪着，怕被冷落。',
+    strong:['好相处，亲和力强','情绪稳定','会撒娇','配合度高'],
+    blind:['太依赖，别人会累','能动性低，等着被安排'],
+    tip:'你可以被照顾，但也要学会自己站起来一次。'},
+
+  jellyfish:{name:'水母',emoji:'🪼',keys:['敏感','透明','想躲'],tags:[7,4],
+    tag:'感受太多，所以常常想躲起来', grad:['#F0EDF4','#DCD4E4'], accent:'#6B5E80',
+    dims:[42,58,30,92,25,35,15,70],
+    tone:'敏感、透明、随波。你的情绪像水一样，别人一句话就能改变你一整天的颜色。',
+    with:'温柔、安静、有距离。想靠近你，需要很轻很慢。',
+    work:'适合独立、安静、有节奏的事。强压环境会把你压碎。',
+    stress:'缩起来，断联，慢慢漂回自己的状态。',
+    love:'需要被小心对待，也容易被细节伤到。',
+    strong:['感知力强','温柔','有想象力','从不伤人'],
+    blind:['太容易被影响','遇事就想消失'],
+    tip:'你的敏感不是错，但要给自己装一层保护膜。'},
+
+  turtle:{name:'海龟',emoji:'🐢',keys:['慢','长情','耐'],tags:[6,7],
+    tag:'慢，但走得很远', grad:['#E8F0EB','#CFE0D6'], accent:'#4E7460',
+    dims:[65,62,62,62,25,45,45,92],
+    tone:'稳、慢、耐。你不着急，也不太受外界影响，别人跑得再快，你还是按自己的速度走。',
+    with:'平和、话不多、不评价。跟你待着，时间会变慢。',
+    work:'长期主义者，能做别人坚持不下来的事。',
+    stress:'缩进壳里，等风波过去再出来。',
+    love:'慢热、长情、稳定，不擅长表达。',
+    strong:['耐性极强','情绪稳定','长情','不浮躁'],
+    blind:['太慢，错过窗口','遇事就躲，问题积压'],
+    tip:'你的节奏没问题，但有些门关了就真的关了。'},
+
+  snake:{name:'蛇',emoji:'🐍',keys:['冷静','掌控','神秘'],tags:[5,0],
+    tag:'安静地掌握着全局', grad:['#E7EDE7','#CBDBCB'], accent:'#4F7358',
+    dims:[90,38,90,68,60,32,88,45],
+    tone:'冷静、自持、有掌控欲。你很少把真实的打算说出口，但每一步都在心里排过。',
+    with:'有距离感但不冷漠，能听懂别人没说出口的意思。',
+    work:'战略型、能忍、擅长布局，最讨厌计划被人临时推翻。',
+    stress:'更冷静，也更沉默。自己算清楚，然后独自做决定。',
+    love:'谨慎、慢热、要求高。信任一旦建立就很难被取代。',
+    strong:['判断准，看局很稳','情绪稳，几乎不失控','有耐心，能等时机','守得住秘密'],
+    blind:['太封闭，别人很难进入','习惯性掌控，让人有压力'],
+    tip:'你不必把一切都握在手里，松开一点会轻松。'},
+
+  crocodile:{name:'鳄鱼',emoji:'🐊',keys:['耐心','冷酷','不动声色'],tags:[5,8],
+    tag:'我可以等，等到你出错', grad:['#E7EDE0','#CFDBC4'], accent:'#4E6B47',
+    dims:[86,30,80,40,55,25,92,55],
+    tone:'耐心、冷酷、目标明确。你不急，因为你知道时间站在有耐心的人那边。',
+    with:'话少、不动声色、看不透。别人不太敢试探你。',
+    work:'长期布局型，能忍很久，一击必中。',
+    stress:'不动，等，把情绪压到最深处。',
+    love:'占有欲强但不表达，容易让对方不安。',
+    strong:['耐心极强','沉得住','决断狠','抗压'],
+    blind:['太冷，关系里没有温度','积压太久，爆发很猛'],
+    tip:'你不必一直等，有些话早点说，关系会活。'},
+
+  chameleon:{name:'变色龙',emoji:'🦎',keys:['适应','会看人','迁就'],tags:[5,9],
+    tag:'到哪都能活，但不太知道自己是谁', grad:['#E9F0E4','#CFE0C6'], accent:'#54794C',
+    dims:[55,62,70,85,50,60,55,65],
+    tone:'敏感、会看场合、适应力强。你能很快读懂环境并调整自己，代价是有时候会忘了自己本来的样子。',
+    with:'好相处、会来事、不惹麻烦。跟谁都能聊，但很少交底。',
+    work:'适应型，换环境不吃力，适合需要应变的岗位。',
+    stress:'先适应，再躲，最后自己消化。',
+    love:'会迁就、会看对方脸色，容易委屈自己。',
+    strong:['适应力强','会看人，情商高','好相处','不惹事'],
+    blind:['太会迁就，丢了自己','情绪长期不表达'],
+    tip:'你可以适应任何人，但别把原来的自己弄丢。'},
+
+  butterfly:{name:'蝴蝶',emoji:'🦋',keys:['审美','浪漫','敏感'],tags:[7,4],
+    tag:'美和感受，比什么都重要', grad:['#F4ECF2','#E3D3E4'], accent:'#79608A',
+    dims:[40,70,35,92,60,50,25,65],
+    tone:'敏感、浪漫、审美高。你对氛围和细节的感知，比大多数人都要细。',
+    with:'轻盈、好看、有想法，喜欢有美感的人和事。',
+    work:'创意型、审美型，适合内容、设计、表达类的事。',
+    stress:'先逃开，去有美感的地方待一会儿。',
+    love:'浪漫、理想化、要心动，平淡会消耗你。',
+    strong:['审美高','有想象力','浪漫','感知细腻'],
+    blind:['太理想化，落地难','遇挫就想飞走'],
+    tip:'你可以浪漫，但也给自己留一点现实的地面。'},
+
+  bee:{name:'蜜蜂',emoji:'🐝',keys:['勤','有序','停不下'],tags:[6,2],
+    tag:'停不下来，也闲不下来', grad:['#FBF0D8','#F1DCA9'], accent:'#9C7A22',
+    dims:[50,70,74,50,96,64,80,22],
+    tone:'勤、有序、目标明确。你受不了一天什么都没做，忙碌本身就能让你安心。',
+    with:'靠谱、热心、爱安排，也容易把别人的事揽过来。',
+    work:'执行型、秩序型，产量高、完成度高。',
+    stress:'更忙，用工作压住情绪，直到身体先垮。',
+    love:'认真、付出、讲实际，不太会说情话。',
+    strong:['勤奋','有条理','执行力强','靠谱'],
+    blind:['停不下来，不会休息','用忙逃避情绪'],
+    tip:'你不需要一直产出，休息也是正经事。'},
+
+  spider:{name:'蜘蛛',emoji:'🕷️',keys:['布局','独立','耐心'],tags:[5,6],
+    tag:'安静地织网，然后等', grad:['#E9E9EC','#D2D2D8'], accent:'#545661',
+    dims:[85,38,85,60,50,22,88,50],
+    tone:'独立、理性、擅长布局。你不喜欢正面冲突，更喜欢提前把结构搭好。',
+    with:'话少、观察多、有距离。相处久了，会佩服你的脑子。',
+    work:'系统型、策略型，擅长搭建和长期运营。',
+    stress:'退回自己的网里，安静地重新算一遍。',
+    love:'慢、警惕、要求高，需要很久才放下防备。',
+    strong:['布局能力强','独立','理性','有耐心'],
+    blind:['太封闭','太算计，错过随性的快乐'],
+    tip:'不是所有关系都需要设计，有些只要发生。'},
+
+  sloth:{name:'树懒',emoji:'🦥',keys:['极慢','松弛','省电'],tags:[3,6],
+    tag:'世界很急，跟我没关系', grad:['#F0EDE6','#DBD5C7'], accent:'#6E6656',
+    dims:[55,55,35,50,10,35,15,98],
+    tone:'极慢、极松弛、极省电。你对效率没什么兴趣，也不太被外界节奏带走。',
+    with:'无害、好脾气、永远不急。跟你在一起会突然觉得，慢一点也行。',
+    work:'需要极大自由度和耐心，硬逼你会直接关机。',
+    stress:'睡，拖，等它自己过去。',
+    love:'随缘、被动、不争，但要舒服。',
+    strong:['松弛','情绪稳定','不内耗','好脾气'],
+    blind:['拖延成性','能动性太低，机会流失'],
+    tip:'你可以慢，但别让等一等变成算了。'},
+
+  pig:{name:'猪',emoji:'🐷',keys:['松弛','会享受','心大'],tags:[6,3],
+    tag:'天塌下来，先吃饱再说', grad:['#FBE7E1','#F3CFC4'], accent:'#B4665C',
+    dims:[46,72,44,58,28,62,26,92],
+    tone:'你的松弛是别人学不来的本事。能吃能睡能自洽，很多事在你这里都不算事，翻个身就过去了。',
+    with:'好相处、不挑事、爱分享吃的。跟你在一起最不累，因为你从不计较那些小账。',
+    work:'不爱抢功，但交给你的活会稳稳落地。最怕被催和被打乱节奏。',
+    stress:'先吃一顿、睡一觉，情绪自己会好一半。硬扛不是你的风格。',
+    love:'实在、居家、会照顾人。不吃那套拉扯和猜谜，喜欢就说喜欢。',
+    strong:['心态稳，很难被搞崩','不记仇，过去就过去','会享受生活，有烟火气','相处零负担'],
+    blind:['太容易满足，该争的时候不争','心大，常漏掉别人的暗示'],
+    tip:'你不缺野心，缺的是一次认真对待自己的机会。'},
+
+  cow:{name:'牛',emoji:'🐮',keys:['踏实','慢热','扛事'],tags:[6,0],
+    tag:'话不多，但事情都在你手里', grad:['#F3EAE0','#E2D2BE'], accent:'#8A6A46',
+    dims:[72,52,66,48,62,34,58,72],
+    tone:'你不着急表态，也不着急证明。别人热闹的时候你在做自己的事，等你抬头，事情已经推进了一大截。',
+    with:'不擅长寒暄，但答应的事一定做到。熟了以后是很稳的那种朋友。',
+    work:'耐力型选手，重复的事也能做出质量，最烦临时改需求。',
+    stress:'不说话，埋头做。压力在你这里会被一点点磨掉。',
+    love:'慢热、长情、不会说漂亮话。用做事的方式表达在意。',
+    strong:['靠谱，说到就做到','耐得住重复和枯燥','情绪稳，不容易崩','扛事，不推责任'],
+    blind:['太闷，难受也不说','固执，认定了很难改'],
+    tip:'你不需要变得外向，但偶尔说一句心里话，别人会更懂你。'},
+
+  horse:{name:'马',emoji:'🐴',keys:['自由','野','不服管'],tags:[8,4],
+    tag:'绳子一紧，你就想跑', grad:['#F2E3D2','#E0C6A9'], accent:'#8E5B33',
+    dims:[88,58,52,42,90,48,52,40],
+    tone:'你最怕被框住。规矩太多、节奏太慢、话太绕，都会让你想立刻换个地方。',
+    with:'直来直去，热情但不黏人。相处要留空间，谁管得紧你就躲得远。',
+    work:'跑起来很猛，适合有自主权的活。被盯着做事会立刻失去兴趣。',
+    stress:'走出去，跑一跑、吹吹风。困在原地比压力本身更难受。',
+    love:'要自由也要热烈，最受不了被查和被管。',
+    strong:['行动力强，说走就走','不怕陌生环境','直率，不玩心眼','有生命力，能带动气氛'],
+    blind:['太要自由，容易半途换方向','情绪上来就不管不顾'],
+    tip:'自由不是一直换地方，也可以是在一个地方站稳。'},
+
+  unicorn:{name:'独角兽',emoji:'🦄',keys:['理想主义','审美','不一样'],tags:[4,7],
+    tag:'你活在自己的审美里，且不打算改', grad:['#EDE7F7','#DCD1F0'], accent:'#6E5C9E',
+    dims:[76,50,62,78,58,38,60,62],
+    tone:'你有一套自己的标准和想象，现实粗糙的时候你会难受，但也正是这份不肯将就，让你看起来和别人不一样。',
+    with:'挑人、挑话题、挑氛围。聊得来的人可以聊到很晚，聊不来的一句都嫌多。',
+    work:'创意型选手，讨厌流水线和凑合。给足审美空间就能做出好东西。',
+    stress:'退回自己的世界，看喜欢的东西、做喜欢的事，慢慢把自己拼回来。',
+    love:'标准高，要心动也要灵魂对上。宁缺毋滥是认真的。',
+    strong:['审美好，品味稳定','有想象力，看得到别人看不到的','不随大流，有独立判断','对喜欢的事极投入'],
+    blind:['标准太高，容易错过合适的人','理想和现实落差大时容易失落'],
+    tip:'保留你的挑剔，但记得给现实留一条能走进来的路。'},
+
+  boar:{name:'野猪',emoji:'🐗',keys:['莽','直','抗造'],tags:[8,2],
+    tag:'先冲上去，再想怎么办', grad:['#EFE3D5','#D9C3AD'], accent:'#6F5540',
+    dims:[78,66,40,38,92,50,62,36],
+    tone:'你身上有股原始的生命力，不怕摔、不怕难看。想到就上，撞了墙再爬起来换个方向。',
+    with:'直爽、嗓门大、不记仇。跟你相处痛快，但别指望你拐弯。',
+    work:'冲锋型，适合从零开荒。流程和汇报会让你抓狂。',
+    stress:'用更大的动作把压力顶回去，扛过去就当没发生。',
+    love:'直接、热烈、护人。不会说漂亮话，但会站在你前面。',
+    strong:['敢冲，不怕失败','抗造，摔了能爬起来','真实，不装','有生命力，能带动别人'],
+    blind:['太莽，容易忽略风险','说话太直，容易伤到人'],
+    tip:'冲之前停三秒，你的胜率会高很多。'},
+
+  frog:{name:'青蛙',emoji:'🐸',keys:['佛','随缘','自洽'],tags:[3,6],
+    tag:'不着急，也不内耗，蹲着就挺好', grad:['#E4EFD9','#CBDDBC'], accent:'#5C7A48',
+    dims:[62,56,48,50,32,44,30,88],
+    tone:'你有一套自己的节能模式。不争不抢不等于没想法，只是你算过账，觉得不值得。',
+    with:'随和、不表态、好说话。相处轻松，但别指望你主动组织。',
+    work:'能干活但不爱加班，效率高在自己那段时间里。',
+    stress:'先放一放，等它自己变小。你很少硬碰硬。',
+    love:'不主动但也不拒绝，喜欢慢慢来。被逼表态会本能地跳开。',
+    strong:['情绪稳，很少内耗','随和好相处','会给自己留余地','不较劲，懂得止损'],
+    blind:['太随缘，机会来了也不伸手','习惯性拖延，该说的憋回去'],
+    tip:'随缘可以，但有些事得你亲手推一把。'},
+
+  monkey:{name:'猴子',emoji:'🐵',keys:['机灵','闹','好奇'],tags:[9,1],
+    tag:'脑子快，坐不住，一逗就笑', grad:['#F7E4D6','#EBC7AF'], accent:'#96603A',
+    dims:[72,80,58,46,84,78,46,44],
+    tone:'你反应快、点子多、爱凑热闹。安静超过半小时就开始找乐子，脑子永远在转。',
+    with:'嘴快、爱开玩笑、气氛担当。跟你玩不冷场，但也别指望你守时。',
+    work:'创意和临场是强项，重复劳动是酷刑。开头很亮，收尾常要靠别人。',
+    stress:'找人说、找事做，用热闹把压力盖过去。一个人待着反而更难受。',
+    love:'会撩会玩，热度来得快，也需要对方接得住你的节奏。',
+    strong:['反应快，临场能力强','点子多，会活跃气氛','好奇心强，什么都想试','学东西快'],
+    blind:['耐心差，容易半途换方向','嘴太快，偶尔得罪人'],
+    tip:'你不缺聪明，缺的是把一件事做到底的耐心。'},
+
+  chicken:{name:'鸡',emoji:'🐔',keys:['操心','务实','早起'],tags:[6,3],
+    tag:'一睁眼就在盘算今天要干几件事', grad:['#FAE8D8','#F0CEB0'], accent:'#A5642F',
+    dims:[58,64,66,62,80,58,66,34],
+    tone:'你很难真正闲下来。脑子里总有一张清单，别人还在犹豫的时候你已经把事情排好了。',
+    with:'爱管、爱操心、爱提醒。烦是有点烦，但真出事第一个站出来的是你。',
+    work:'执行和组织都行，是那种让团队不散的人。最怕队友摆烂。',
+    stress:'更忙，用做事压住焦虑。但越忙越要记得停一下。',
+    love:'实际、会照顾、爱唠叨。在意一个人就忍不住替他安排。',
+    strong:['执行力强，事事有回音','有条理，能把混乱理顺','负责任，答应的事绝不糊','看得到细节'],
+    blind:['太爱操心，把自己累垮','容易对别人要求过高'],
+    tip:'你可以少管一点，世界不会因此塌。'},
+
+  duck:{name:'鸭',emoji:'🦆',keys:['随性','好玩','不较真'],tags:[3,9],
+    tag:'什么事到你嘴里都能变成段子', grad:['#F6EDCF','#EADBA6'], accent:'#8F7A2C',
+    dims:[58,74,48,52,52,70,32,78],
+    tone:'你不爱较真，也不太记仇，天大的事在你这里能被说成一个笑话。松弛是你最厉害的保护色。',
+    with:'好说话、爱开玩笑、不摆架子。跟你在一起的人都很放松。',
+    work:'团队里的润滑剂，认真起来也能干，但不喜欢被上价值。',
+    stress:'自嘲一下，找人聊两句，然后该吃吃该睡睡。',
+    love:'不黏人也不冷，喜欢轻松的相处。最怕对方太沉重。',
+    strong:['幽默，会化解尴尬','心态好，不内耗','好相处，人缘不错','不记仇，翻篇快'],
+    blind:['太随性，正事容易拖','用玩笑躲开真正的问题'],
+    tip:'笑一笑很好，但有些事值得你正经一次。'},
+
+  bat:{name:'蝙蝠',emoji:'🦇',keys:['夜行','社恐','敏感'],tags:[5,0],
+    tag:'白天消失，晚上才活过来', grad:['#E6E2E9','#CBC3D2'], accent:'#514A5C',
+    dims:[84,44,58,88,50,18,44,62],
+    tone:'你的能量在夜里才上线。人多的地方消耗你，独处和深夜才是你的主场。',
+    with:'话少、怕生、观察力强。熟人面前是另一个你，生人面前基本静音。',
+    work:'适合独立、少打扰的活。开放式办公室和随时被叫，会让你一天报废。',
+    stress:'切断联系，躲起来，一个人消化。别在这个时候追问你。',
+    love:'慢、深、怕被辜负。一旦投入就很专一，但需要很久才敢开始。',
+    strong:['观察力强，能读到细节','独处能力强，不怕孤单','感知细腻，共情准','专注时效率极高'],
+    blind:['太怕社交，机会常被自己推掉','想太多，把小事放大'],
+    tip:'你的安静不是缺点，但偶尔露个面，世界才知道你在。'},
+
+  snail:{name:'蜗牛',emoji:'🐌',keys:['慢','自带壳','稳'],tags:[6,0],
+    tag:'不急，反正我带着家', grad:['#F1ECDD','#DDD3BC'], accent:'#77704F',
+    dims:[66,48,52,64,26,32,34,84],
+    tone:'你走得慢，但很少走错。别人追速度的时候你在意的是这条路稳不稳、自己受不受得了。',
+    with:'不主动、不热闹，但很稳。熟了以后会发现你其实想得很多。',
+    work:'细致、不出错，适合需要耐心的事。突发和催促会让你缩回去。',
+    stress:'退进壳里，慢慢消化。给你时间，你自己会出来。',
+    love:'谨慎、长情、慢热。不会一见钟情，但会很久。',
+    strong:['稳，几乎不出错','有耐心，能守长线','想得周全，风险意识强','不容易被带节奏'],
+    blind:['太慢，好机会会被别人拿走','一遇压力就想躲起来'],
+    tip:'慢没关系，但别把壳当成一辈子的房子。'},
+
+  ladybug:{name:'瓢虫',emoji:'🐞',keys:['小而亮','治愈','好运'],tags:[3,4],
+    tag:'小小的，但走到哪都招人喜欢', grad:['#FBE4DE','#F3C7C0'], accent:'#B24A46',
+    dims:[52,78,46,70,50,64,30,66],
+    tone:'你不抢眼，但很讨喜。身上有一种让人放松的甜，别人跟你待一会儿心情就软下来了。',
+    with:'温和、会照顾情绪、不爱起冲突。是那种让人愿意倾诉的人。',
+    work:'擅长协作和氛围，硬碰硬的场合你不太适应。',
+    stress:'找信任的人说一说，或者做点小事让自己开心回来。',
+    love:'细腻、专一、会记小事。喜欢被温柔对待，也很会温柔待人。',
+    strong:['亲和力强，人人愿意靠近','会照顾别人的情绪','细心，记得住小事','心态明亮，能治愈人'],
+    blind:['太在意别人感受，委屈自己','不敢争取，容易被忽略'],
+    tip:'你也可以被照顾，不用一直当那个懂事的人。'},
+
+  ant:{name:'蚂蚁',emoji:'🐜',keys:['秩序','勤','团队'],tags:[6,2],
+    tag:'一个人搬不动，一群人就搬得动', grad:['#EFE6DA','#D9C8B2'], accent:'#6B5642',
+    dims:[54,56,72,50,86,60,56,32],
+    tone:'你相信积累胜过爆发。每天做一点，别人看不见的地方你在往前推，久了差距就出来了。',
+    with:'可靠、守规矩、爱计划。跟你合作最省心，但别临时改规则。',
+    work:'执行和流程是你的强项，适合需要长期稳定的位置。',
+    stress:'继续做事，用秩序对抗失控。停下来反而会焦虑。',
+    love:'务实、稳定、不浪漫但很真。会用行动证明。',
+    strong:['执行强，能长期坚持','有条理，事情不会乱','责任心重，不掉链子','能配合，团队意识好'],
+    blind:['太循规，缺乏变通','把自己当工具，忘了休息'],
+    tip:'你值得被看见，不只是那个默默干活的人。'},
+
+  squid:{name:'乌贼',emoji:'🦑',keys:['多面','灵活','会藏'],tags:[9,5],
+    tag:'你有很多面，看对谁', grad:['#EFE6E9','#D8C7CE'], accent:'#7A5566',
+    dims:[74,58,74,66,66,40,64,48],
+    tone:'你适应力极强，什么场合都能找到自己的位置。真正的想法藏得很深，很少全部摊开给人看。',
+    with:'会看人、会说话、有分寸。相处舒服，但要真正走进你心里不容易。',
+    work:'多线程选手，能在复杂关系里游走，适合需要应变的角色。',
+    stress:'先抽身，评估局势，再决定要不要出手。很少当场失控。',
+    love:'聪明、会撩、有保留。需要足够信任才会卸下伪装。',
+    strong:['应变能力强','看得懂人心和局势','会表达，能控场','多线程，抗复杂'],
+    blind:['太会藏，别人摸不透你','容易用聪明绕开真问题'],
+    tip:'你不必对所有人都留一手，有人值得你摊开。'},
+
+  crab:{name:'螃蟹',emoji:'🦀',keys:['防御','硬壳','横着走'],tags:[0,8],
+    tag:'壳很硬，里面其实很软', grad:['#FBE3DC','#F0C3B8'], accent:'#B24E3E',
+    dims:[80,50,62,78,58,34,62,44],
+    tone:'你习惯先把壳竖起来。别人靠近一步，你先防三分；但真让你放心的人，会看到你完全不一样的软。',
+    with:'嘴上硬、心里软，爱抬杠其实是想被在意。熟了以后很讲义气。',
+    work:'抗压、护自己人，但不喜欢被指挥着改。',
+    stress:'先僵住、先对抗，等情绪过去才反应过来自己反应过度。',
+    love:'防备重、要安全感。一旦认了就很护，但试探会让你立刻夹人。',
+    strong:['自我保护强，不容易被拿捏','护自己人，很讲义气','有原则，不会轻易妥协','抗压，硬环境也能活'],
+    blind:['防御太重，把好意也挡在外面','一句话不对就竖起壳'],
+    tip:'不是所有人都想伤你，试着让人靠近一次。'},
+
+  pufferfish:{name:'河豚',emoji:'🐡',keys:['敏感','炸毛','圆'],tags:[1,3],
+    tag:'平时圆圆的，一戳就鼓起来', grad:['#E7F0F1','#CDDEE1'], accent:'#3F6B72',
+    dims:[56,70,44,92,44,54,36,58],
+    tone:'你的感受比别人细一倍。一句话的语气、一个眼神的变化，你都能捕捉到，然后自己在心里转很久。',
+    with:'情绪来得快也去得快，气鼓鼓的样子其实很好哄。',
+    work:'做细节和感受类的事很强，粗糙的环境会让你难受。',
+    stress:'先炸一下，把情绪放出来，然后自己慢慢瘪回去。',
+    love:'黏、需要回应、受不了一点点冷淡。哄一句就好了。',
+    strong:['感知细腻，共情强','真实，情绪不藏','容易被治愈，不记仇','对细节敏感，能看到别人忽略的'],
+    blind:['太容易被一句话戳到','情绪起伏大，自己累别人也累'],
+    tip:'鼓起来之前先问一句，可能对方不是那个意思。'},
+
+  fish:{name:'金鱼',emoji:'🐠',keys:['轻盈','健忘','好看'],tags:[4,3],
+    tag:'七秒之后，什么都过去了', grad:['#FBEAE2','#F5CFC2'], accent:'#B85F45',
+    dims:[50,72,42,74,52,62,28,72],
+    tone:'你不记仇，也不太记细节。情绪来得快散得也快，别人还在生气，你已经开始看别的好玩的了。',
+    with:'好哄、好相处、不太较真。偶尔让人抓不住，但也让人放松。',
+    work:'适合灵活、有趣的事，长线枯燥的活容易分神。',
+    stress:'转移注意力，看看别的、玩玩别的，就过去了。',
+    love:'热烈但轻，喜欢新鲜和被哄。太沉的相处会让你游走。',
+    strong:['心态轻盈，不容易陷进去','好哄，不记仇','审美好，喜欢漂亮的东西','随和，相处不累'],
+    blind:['注意力散，很难做长线','忘性大，答应的事容易漏'],
+    tip:'有些事忘了没关系，但重要的那些值得你记牢。'},
+
+  orca:{name:'虎鲸',emoji:'🐳',keys:['温和的强','聪明','家族'],tags:[2,3],
+    tag:'看起来温柔，其实什么都能做到', grad:['#DCE9F1','#B9D2E2'], accent:'#2F5C77',
+    dims:[58,74,86,58,82,66,84,50],
+    tone:'你不需要靠凶来证明强。脑子清楚、下手稳，还能照顾到身边人的感受，这种力量很少有人有。',
+    with:'温和、可靠、有分寸。跟你在一起很安全，因为你既能扛事也不伤人。',
+    work:'能带人也能干活，判断准、执行稳，适合复杂又有责任的位置。',
+    stress:'冷静分析，先稳住局面，再处理自己的情绪。',
+    love:'深情、护家、有担当。会照顾人，也需要被同样对待。',
+    strong:['智商情商都在线','稳得住场面，也能照顾人','判断准，很少失手','有家族感，护着自己人'],
+    blind:['太能扛，容易一个人背下所有','温和久了，别人忘了你也会累'],
+    tip:'你已经很强了，允许自己偶尔弱一点。'},
+
+  zebra:{name:'斑马',emoji:'🦓',keys:['独特','群体','审美'],tags:[4,6],
+    tag:'在人群里，你一眼就能被认出来', grad:['#EDEAE4','#D5D0C6'], accent:'#4A4740',
+    dims:[50,66,60,64,56,66,44,60],
+    tone:'你有自己的样子，也有自己的圈子。既不想被同化，也不愿意落单，在两者之间找平衡是你的日常。',
+    with:'好相处但有边界，合群但不随大流。',
+    work:'团队里那个有想法又不抢戏的人，适合需要审美的协作。',
+    stress:'先回到熟悉的圈子里，被人群托住，再自己消化。',
+    love:'要陪伴也要自我，怕的是被磨平。',
+    strong:['有辨识度，不容易被同化','合群又不失自我','审美好，眼睛毒','分寸感强'],
+    blind:['太在意和别人不一样','容易为了合群委屈自己'],
+    tip:'你不用时刻证明自己特别，你本来就是。'},
+
+  gorilla:{name:'猩猩',emoji:'🦍',keys:['沉稳','力量','护家'],tags:[2,6],
+    tag:'话少，但你就是那堵墙', grad:['#EAE4DA','#CFC3B2'], accent:'#5A4B3B',
+    dims:[78,52,68,54,60,40,86,56],
+    tone:'你不爱解释，也不爱表现。但只要你在场，别人心里就有底，因为出事的时候你从不退。',
+    with:'慢热、话少、可靠。熟了以后会发现你其实很会照顾人。',
+    work:'扛事型，适合需要稳定和权威的位置。不喜欢废话和表演。',
+    stress:'沉默，把事情一件件处理掉。很少对外求助。',
+    love:'护、稳、不说漂亮话。认定了就守着。',
+    strong:['可靠，关键时刻顶得上','抗压强，不乱阵脚','护家，对自己人极好','有分量，说话有人听'],
+    blind:['太沉默，情绪积压','固执，不肯解释也不肯改'],
+    tip:'你的沉默有力量，但偶尔说一句，别人会更安心。'},
+
+  elephant:{name:'大象',emoji:'🐘',keys:['记性','温和','厚重'],tags:[3,6],
+    tag:'什么都记得，什么都原谅', grad:['#E9E6EE','#CFC9DA'], accent:'#575069',
+    dims:[62,68,74,70,58,52,66,64],
+    tone:'你记性太好，好的坏的都留着。但你不爱翻旧账，只是把每段关系都完整地收在心里。',
+    with:'温和、包容、会照顾人。跟你相处有安全感，因为你不会轻易丢下谁。',
+    work:'长线型，看得远、想得全。适合需要经验和耐心的位置。',
+    stress:'慢慢消化，想明白整件事的来龙去脉，才真正放下。',
+    love:'深情、稳定、念旧。记得每一个细节，也记得每一次伤害。',
+    strong:['记性好，经验能复用','包容度高，能容人','有远见，想得长远','温和但有分量'],
+    blind:['太念旧，过去的事放不下','太重感情，容易被消耗'],
+    tip:'有些事可以记得，但不必一直背着。'},
+
+  giraffe:{name:'长颈鹿',emoji:'🦒',keys:['视角高','温和','慢'],tags:[3,5],
+    tag:'站得高，看得远，走得慢', grad:['#F7EBD6','#EDD6A8'], accent:'#9A7333',
+    dims:[70,56,70,62,46,44,54,72],
+    tone:'你习惯先看清再动。别人急着表态，你在观察；等你开口，通常已经想清楚了。',
+    with:'温和、有距离感、不掺和。相处舒服但不会太近。',
+    work:'战略和观察是你的强项，执行细节容易拖。',
+    stress:'退后一步，从更高的角度看这件事，然后发现没那么严重。',
+    love:'慢热、克制、需要精神上的高度。',
+    strong:['有全局视角','情绪克制，不轻易失控','不掺和是非','想清楚才动手，出错少'],
+    blind:['太高冷，别人不敢靠近','想太多，行动太慢'],
+    tip:'你已经看得很清楚了，接下来该往下走两步。'},
+
+  alpaca:{name:'羊驼',emoji:'🦙',keys:['呆萌','温和','社恐'],tags:[3,1],
+    tag:'看起来呆呆的，其实心里有数', grad:['#F5EDE3','#E6D3BE'], accent:'#8B6644',
+    dims:[54,72,48,66,42,58,26,74],
+    tone:'你不爱争，也不太会争。反应慢半拍，但事后想得比谁都清楚，只是懒得再说了。',
+    with:'温和、好说话、偶尔冒一句狠话把人吓一跳。',
+    work:'配合型，环境舒服就很好用，被推着走会僵住。',
+    stress:'先愣住，然后躲开，最后自己慢慢消化。',
+    love:'慢热、羞、被动。喜欢也不敢先说。',
+    strong:['温和，攻击性低','不记仇，好相处','看着呆，其实清醒','情绪稳定，不折腾'],
+    blind:['太被动，机会和人都等走了','有话不说，憋成内伤'],
+    tip:'你那句没说出口的话，可能是别人正等着的。'},
+
+  koala:{name:'考拉',emoji:'🐨',keys:['嗜睡','挑食','稳'],tags:[3,0],
+    tag:'睡十六个小时，剩下八小时也很挑', grad:['#E9EDE9','#CFD8D3'], accent:'#4F635C',
+    dims:[72,52,42,78,20,38,24,88],
+    tone:'你的门槛很高，能让你提起兴趣的事不多。但一旦喜欢，就会一直喜欢，慢热又长情。',
+    with:'不主动、爱静、挑人。合得来的人很少，但每一个都很重要。',
+    work:'需要安静和自主，嘈杂和被催会让你直接关机。',
+    stress:'睡一觉，或者彻底安静一段时间。',
+    love:'慢、挑、怕麻烦。但认了就很稳。',
+    strong:['情绪极稳，很难被激怒','不折腾，相处舒服','对喜欢的事很长情','有自己的节奏，不随波'],
+    blind:['太贪睡，正事一拖再拖','太挑，把自己关得太小'],
+    tip:'世界不需要你热情，但值得你偶尔睁开眼看看。'}
+};
+
+/* =========================================================
+   3. 题库：20 题 · 每题 4 个选项
+      选项 = [文案, 八维增量, 气质标签]
+   ========================================================= */
+var QUESTIONS = [
+  {q:'周末突然空出一整天，你会——', opts:[
+    ['宅家躺着，谁也不约',[3,0,0,0,-1,-3,0,2],[0]],
+    ['约上朋友出去转转',[0,3,0,0,1,3,0,0],[3]],
+    ['一个人去书店或者看展',[2,0,1,1,0,-2,0,1],[7]],
+    ['找点没做过的事玩一玩',[0,2,0,0,3,2,0,0],[9]]
+  ]},
+  {q:'走进一个全是陌生人的局，你第一反应是——', opts:[
+    ['先观察一圈，找个安静的角落',[1,0,0,2,-1,-3,0,1],[5]],
+    ['主动打招呼，很快就能聊上',[0,3,0,0,1,3,1,0],[9]],
+    ['先找最有用的那个人，直接谈',[-1,0,2,0,2,1,3,0],[2]],
+    ['站在熟人旁边，慢慢适应',[-2,0,0,2,-1,-1,0,1],[1]]
+  ]},
+  {q:'你的房间，最像下面哪一种——', opts:[
+    ['舒服就行，乱一点我不管',[0,1,-1,0,-1,0,0,3],[6]],
+    ['分区清楚，随时能招待人',[0,2,1,0,1,2,1,1],[3]],
+    ['东西不多，但每样都要好',[1,0,1,1,0,0,2,1],[4]],
+    ['安静、私密，不让随便进',[3,-1,0,1,0,-2,2,1],[0]]
+  ]},
+  {q:'朋友最常用来形容你的词是——', opts:[
+    ['有点难接近，其实人很好',[2,0,0,1,0,-1,1,1],[0]],
+    ['软软的，需要人照顾',[-1,3,-1,3,0,1,0,1],[1]],
+    ['玩起来比谁都疯',[0,3,0,0,3,2,0,0],[8]],
+    ['懂得多，说话有分寸',[1,0,3,1,0,-1,1,1],[5]]
+  ]},
+
+  {q:'被人当众否定，你心里第一下是——', opts:[
+    ['不爽，但懒得辩解',[2,0,1,0,1,0,2,0],[2]],
+    ['有点想哭，先沉默',[-1,1,-1,3,-2,0,0,0],[1]],
+    ['算了，回去自己慢慢消化',[1,1,0,1,-1,-1,0,3],[6]],
+    ['记下来，之后用结果说话',[2,0,3,0,2,0,3,0],[2]]
+  ]},
+  {q:'和朋友闹了别扭，你通常——', opts:[
+    ['主动找台阶，先把关系修好',[0,3,1,1,1,2,0,1],[3]],
+    ['找机会把话绕回来，不撕破',[0,2,2,1,1,2,1,1],[9]],
+    ['先冷一会儿，等对方开口',[2,0,1,1,0,-1,1,1],[0]],
+    ['直接说开，别在心里憋着',[0,3,1,0,3,2,2,0],[8]]
+  ]},
+  {q:'压力大的时候，你的身体先反应在——', opts:[
+    ['心跳快，坐立不安',[0,1,-1,3,-1,0,0,-2],[]],
+    ['想拼命把事赶紧做完',[1,0,2,0,3,0,3,-2],[2]],
+    ['话变少，脑子转得飞快',[2,-1,3,1,0,-1,2,0],[5]],
+    ['想找点乐子，先分个心',[0,2,0,0,2,2,0,2],[9]]
+  ]},
+  {q:'遇到不喜欢的人，你会——', opts:[
+    ['躲开，尽量不接触',[1,0,0,2,-1,-1,0,1],[]],
+    ['面上客气，心里早划清界限',[0,1,3,1,0,1,2,1],[5]],
+    ['不理不睬，各走各的路',[3,0,1,0,0,-2,1,2],[0]],
+    ['直接顶回去，我不吃这套',[0,0,0,0,3,1,3,0],[8]]
+  ]},
+
+  {q:'两个机会摆在面前，你选——', opts:[
+    ['稳的那个，别瞎折腾',[0,0,2,0,-1,0,1,3],[6]],
+    ['赢面大的那个，我要结果',[1,0,2,0,3,1,3,0],[2]],
+    ['有意思的那个，先玩了再说',[0,2,0,0,2,2,0,2],[9]],
+    ['让我自在的那个，别太累',[2,0,0,1,-1,-1,0,3],[]]
+  ]},
+  {q:'一群人决定去哪吃饭，你——', opts:[
+    ['都行，跟着走就好',[-1,2,0,0,0,1,0,3],[3]],
+    ['提几个地方，把气氛带起来',[0,3,0,0,1,3,2,0],[9]],
+    ['哪家好吃好玩我都知道',[0,2,0,0,2,2,1,1],[6]],
+    ['别太吵，能好好说话就行',[1,0,0,2,0,-2,0,1],[]]
+  ]},
+  {q:'做决定的时候，你更相信——', opts:[
+    ['数据和逻辑',[1,0,3,0,0,-1,1,0],[6]],
+    ['局势和实力',[1,0,2,0,2,1,3,0],[2]],
+    ['当下的感觉',[0,1,0,3,1,0,0,2],[7]],
+    ['想赢的那口气',[1,0,0,0,3,0,3,0],[2]]
+  ]},
+  {q:'如果可以选一种生活方式——', opts:[
+    ['一个人，自由，不用向谁解释',[3,0,1,0,0,-2,0,2],[0]],
+    ['变数多一点，才不无聊',[0,2,0,0,3,1,0,0],[8]],
+    ['热闹一点，人越多越好',[-1,3,0,0,1,3,0,1],[3]],
+    ['快一点，我最讨厌等',[1,0,2,0,3,0,3,-2],[2]]
+  ]},
+
+  {q:'喜欢上一个人的时候，你会——', opts:[
+    ['直接说出来，让对方知道',[0,3,0,0,3,1,1,0],[8]],
+    ['先试探，确认安全再靠近',[-1,1,1,3,0,0,0,0],[]],
+    ['默默关注，不说',[2,0,0,3,-1,-1,0,1],[7]],
+    ['慢慢来，用时间证明',[0,2,1,1,-1,0,1,3],[3]]
+  ]},
+  {q:'吵完架，你更需要的是——', opts:[
+    ['一个人冷静，别追着我',[3,0,1,0,-1,-2,1,0],[0]],
+    ['对方先低头，我才好受',[-1,1,0,2,0,0,3,0],[2]],
+    ['有人陪我说点别的',[-1,2,0,1,0,2,0,1],[1]],
+    ['一起做点什么，用行动和好',[0,2,1,0,2,1,1,1],[6]]
+  ]},
+  {q:'朋友半夜说很难过，你——', opts:[
+    ['立刻回，陪到他说完',[0,3,0,1,2,2,0,1],[3]],
+    ['先听，再帮他把事理清楚',[0,1,3,1,1,1,2,0],[6]],
+    ['轻声安慰，怕说错话',[-1,2,-1,3,-1,0,0,1],[]],
+    ['回一句我在，然后一直待着',[1,2,0,1,0,-1,0,2],[1]]
+  ]},
+  {q:'在亲近的关系里，你最受不了——', opts:[
+    ['被管着，一点空间都没有',[3,0,1,0,1,0,-2,1],[8]],
+    ['对方不靠谱，什么都我来',[2,0,2,0,1,0,2,-1],[6]],
+    ['忽冷忽热，让人一直猜',[0,2,0,3,0,1,0,0],[1]],
+    ['太快太急，我还没准备好',[-1,1,-1,2,-1,0,-1,2],[]]
+  ]},
+
+  {q:'别人眼里的你，和真实的你——', opts:[
+    ['差不多，我没什么好藏的',[0,2,1,0,1,1,0,2],[]],
+    ['我更硬，也比看起来更能忍',[2,0,2,0,2,0,2,0],[2]],
+    ['我更软，只是不想让人看见',[1,1,0,3,0,-1,0,1],[7]],
+    ['我更冷，热闹一半是装的',[2,-2,2,1,0,-2,1,1],[0]]
+  ]},
+  {q:'深夜睡不着，你脑子里在想——', opts:[
+    ['明天要做的事，一条条排',[1,0,3,0,2,0,3,-2],[6]],
+    ['一些很久以前的人和事',[0,1,0,3,-1,-1,0,1],[7]],
+    ['我到底想成为什么样的人',[1,1,2,2,1,0,1,1],[5]],
+    ['也没什么，就是不想睡',[1,1,0,0,0,0,0,3],[]]
+  ]},
+  {q:'如果只能给现在的自己一句话——', opts:[
+    ['再稳一点，别急',[1,0,2,0,-1,0,1,3],[6]],
+    ['你很好，真的很好',[0,3,0,1,0,1,0,1],[3]],
+    ['想要就去拿，别等',[1,0,0,0,3,0,3,0],[2]],
+    ['别装了，你其实很在意',[0,2,0,3,0,0,0,1],[]]
+  ]},
+  {q:'做完这个测试，你最想听到的是——', opts:[
+    ['原来我是这样，被说中了',[0,1,1,2,0,0,0,1],[7]],
+    ['我好像比自己想的更强',[1,0,1,0,2,0,2,0],[2]],
+    ['终于有人懂我了',[1,1,1,2,0,-1,0,1],[5]],
+    ['好玩，我要马上发给朋友',[0,2,0,0,2,2,0,1],[9]]
+  ]}
+];
+
+/* =========================================================
+   4. 计分：八维累加 → 标准化 → 找最接近的动物
+      标准化基准 = 一万两千份随机答卷的均值与标准差，
+      保证不同维度之间的尺度可比，不会有人天生「高热情」。
+   ========================================================= */
+var state = { idx:0, answers:new Array(QUESTIONS.length).fill(-1) };
+
+var CAL = (function(){
+  var mean = [0,0,0,0,0,0,0,0];
+  var m2   = [0,0,0,0,0,0,0,0];
+  var seed = 20261227, N = 12000, n, q, d, x, delta;
+  function rnd(){
+    seed = (seed * 48271) % 2147483647;
+    return seed / 2147483647;
+  }
+  for (n = 0; n < N; n++){
+    var sm = [0,0,0,0,0,0,0,0];
+    for (q = 0; q < QUESTIONS.length; q++){
+      var v = QUESTIONS[q].opts[Math.floor(rnd()*4)][1];
+      for (d = 0; d < 8; d++) sm[d] += v[d];
+    }
+    for (d = 0; d < 8; d++){
+      x = sm[d]; delta = x - mean[d];
+      mean[d] += delta / (n + 1);
+      m2[d] += delta * (x - mean[d]);
+    }
+  }
+  var sd = [];
+  for (d = 0; d < 8; d++) sd.push(Math.sqrt(m2[d]/(N-1)) || 1);
+  return { mean:mean, sd:sd };
+})();
+
+function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+
+function computeResult(answers){
+  var sums = [0,0,0,0,0,0,0,0];
+  var tagCount = {};
+  var d, k, o;
+
+  answers.forEach(function(oi, qi){
+    o = QUESTIONS[qi].opts[oi];
+    if (!o) return;
+    for (d = 0; d < 8; d++) sums[d] += o[1][d];
+    (o[2] || []).forEach(function(t){ tagCount[t] = (tagCount[t] || 0) + 1; });
+  });
+
+  /* 标准化到 0-100：50 是基准，17 个标准差对应满格 */
+  var dims = [];
+  for (d = 0; d < 8; d++){
+    var z = (sums[d] - CAL.mean[d]) / CAL.sd[d];
+    dims.push(Math.round(clamp(50 + 17 * z, 0, 100)));
+  }
+
+  var uMean = 0;
+  for (d = 0; d < 8; d++) uMean += dims[d];
+  uMean /= 8;
+
+  var K = 1.4;
+  var best = null;
+  Object.keys(ANIMALS).forEach(function(key){
+    var a = ANIMALS[key];
+    var aMean = 0;
+    for (d = 0; d < 8; d++) aMean += a.dims[d];
+    aMean /= 8;
+
+    /* 形状差（去掉整体高低，比"轮廓"）+ 少量绝对差（区分极值型） */
+    var sq = 0;
+    for (d = 0; d < 8; d++){
+      var us = dims[d] - uMean, as = (a.dims[d] - aMean) * K;
+      var ul = dims[d] - 50,     al = (a.dims[d] - 50) * K;
+      sq += 0.9 * Math.pow(us - as, 2) + 0.1 * Math.pow(ul - al, 2);
+    }
+    var dist = Math.sqrt(sq / 8);
+
+    var hits = 0;
+    a.tags.forEach(function(t){ if (tagCount[t]) hits += Math.min(tagCount[t], 2); });
+    var score = dist - Math.min(12, hits * 2.0);
+
+    if (!best || score < best.score) best = { key:key, score:score, dist:dist };
+  });
+
+  var sim = Math.round(clamp(99 - best.dist * 1.15, 62, 97));
+
+  return { animal: ANIMALS[best.key], key:best.key, sim:sim, dims:dims, dist:best.dist };
+}
+
+/* =========================================================
+   5. 视图切换
+   ========================================================= */
+function show(id){
+  ['home','quiz','result'].forEach(function(v){
+    document.getElementById('view-'+v).classList.toggle('on', v === id);
+  });
+  window.scrollTo(0,0);
+}
+
+/* =========================================================
+   6. 首页
+   ========================================================= */
+(function initHome(){
+  var zoo = document.getElementById('zoo');
+  var order = ['cat','tiger','lion','leopard','panther','dog','wolf','fox',
+               'shiba','raccoon','bear','panda','polarbear','deer','rabbit','squirrel',
+               'hamster','hedgehog','owl','eagle','swan','penguin','parrot','peacock',
+               'dove','dolphin','whale','otter','shark','octopus','seal','jellyfish',
+               'turtle','snake','crocodile','chameleon','butterfly','bee','spider','sloth',
+               'pig','cow','horse','unicorn','boar','frog','monkey','chicken',
+               'duck','bat','snail','ladybug','ant','squid','crab','pufferfish',
+               'fish','orca','zebra','gorilla','elephant','giraffe','alpaca','koala'];
+  zoo.innerHTML = order.map(function(k){ return '<i>'+ANIMALS[k].emoji+'</i>'; }).join('');
+
+  document.getElementById('startBtn').onclick = function(){
+    state.idx = 0;
+    state.answers = new Array(QUESTIONS.length).fill(-1);
+    show('quiz');
+    renderQuestion();
+  };
+})();
+
+/* =========================================================
+   7. 答题
+   ========================================================= */
+function renderQuestion(){
+  var q = QUESTIONS[state.idx];
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('countText').textContent = (state.idx+1)+'/'+QUESTIONS.length;
+  document.getElementById('barFill').style.width = ((state.idx)/QUESTIONS.length*100)+'%';
+  document.getElementById('backBtn').disabled = state.idx === 0;
+  var WMS = ['🐾','🌧️','🍃','💞','🌙'];
+  document.getElementById('wm').textContent = WMS[Math.floor(state.idx/4) % WMS.length];
+
+  var box = document.getElementById('opts');
+  box.innerHTML = '';
+  q.opts.forEach(function(o, i){
+    var el = document.createElement('div');
+    el.className = 'opt' + (state.answers[state.idx] === i ? ' sel' : '');
+    el.innerHTML = '<span class="dot"></span><span>'+o[0]+'</span>';
+    el.addEventListener('click', function(){
+      if (el.classList.contains('sel')) return;
+      var all = box.querySelectorAll('.opt');
+      for (var j=0;j<all.length;j++) all[j].classList.remove('sel');
+      el.classList.add('sel');
+      state.answers[state.idx] = i;
+      setTimeout(next, 230);
+    });
+    box.appendChild(el);
+  });
+}
+
+function next(){
+  if (state.idx < QUESTIONS.length - 1){
+    state.idx++;
+    renderQuestion();
+  } else {
+    document.getElementById('barFill').style.width = '100%';
+    showResult();
+  }
+}
+
+document.getElementById('backBtn').onclick = function(){
+  if (state.idx > 0){ state.idx--; renderQuestion(); }
+};
+
+/* =========================================================
+   8. 结果页
+   ========================================================= */
+var currentResult = null;
+
+function showResult(){
+  var r = computeResult(state.answers);
+  currentResult = r;
+  var a = r.animal;
+
+  document.getElementById('resHero').style.background =
+    'linear-gradient(160deg,'+a.grad[0]+','+a.grad[1]+')';
+
+  document.getElementById('resEmoji').textContent = a.emoji;
+  document.getElementById('resName').innerHTML = a.name + '<small>塑</small>';
+  document.getElementById('resTag').textContent = a.tag;
+  document.getElementById('resSim').textContent = '匹配度 ' + r.sim + '%';
+  document.getElementById('resKeys').innerHTML = a.keys.map(function(k){
+    return '<span>'+k+'</span>';
+  }).join('');
+
+  document.getElementById('resTone').textContent = a.tone;
+  document.getElementById('resWith').textContent = a.with;
+  document.getElementById('resWork').textContent = a.work;
+  document.getElementById('resStress').textContent = a.stress;
+  document.getElementById('resLove').textContent = a.love;
+
+  document.getElementById('resStrong').innerHTML = a.strong.map(function(s){ return '<li>'+s+'</li>'; }).join('');
+  document.getElementById('resBlind').innerHTML = a.blind.map(function(s){ return '<li>'+s+'</li>'; }).join('');
+  document.getElementById('resTip').innerHTML = '<b>一句话提醒：</b>' + a.tip;
+
+  show('result');
+  drawRadar(r);
+  drawShare(r);
+}
+
+document.getElementById('againBtn').onclick = function(){
+  state.idx = 0;
+  state.answers = new Array(QUESTIONS.length).fill(-1);
+  show('quiz');
+  renderQuestion();
+};
+document.getElementById('homeBtn').onclick = function(){ show('home'); };
+
+/* =========================================================
+   9. 八维雷达图
+   ========================================================= */
+function drawRadar(r){
+  var cv = document.getElementById('radar');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  ctx.clearRect(0,0,W,H);
+
+  var cx = W/2, cy = H/2 + 10, R = 196;
+  var n = DIMS.length, accent = r.animal.accent;
+  var FONTB = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+
+  function pt(i, ratio){
+    var ang = -Math.PI/2 + i * (Math.PI*2/n);
+    return [cx + Math.cos(ang)*R*ratio, cy + Math.sin(ang)*R*ratio];
+  }
+
+  for (var ring=1; ring<=4; ring++){
+    ctx.beginPath();
+    for (var i=0;i<n;i++){
+      var p = pt(i, ring/4);
+      if (i===0) ctx.moveTo(p[0],p[1]); else ctx.lineTo(p[0],p[1]);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(46,38,34,0.10)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  for (var i2=0;i2<n;i2++){
+    var p2 = pt(i2, 1);
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.lineTo(p2[0],p2[1]);
+    ctx.strokeStyle = 'rgba(46,38,34,0.08)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+
+  ctx.beginPath();
+  for (var i3=0;i3<n;i3++){
+    var ratio = Math.max(0.06, r.dims[i3]/100);
+    var p3 = pt(i3, ratio);
+    if (i3===0) ctx.moveTo(p3[0],p3[1]); else ctx.lineTo(p3[0],p3[1]);
+  }
+  ctx.closePath();
+  ctx.fillStyle = hexA(accent, 0.20);
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 3;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  for (var i4=0;i4<n;i4++){
+    var ratio2 = Math.max(0.06, r.dims[i4]/100);
+    var p4 = pt(i4, ratio2);
+    ctx.beginPath();
+    ctx.arc(p4[0],p4[1],5,0,Math.PI*2);
+    ctx.fillStyle = accent;
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (var i5=0;i5<n;i5++){
+    var lp = pt(i5, 1.19);
+    ctx.fillStyle = '#5A4C43';
+    ctx.font = '600 21px ' + FONTB;
+    ctx.fillText(DIMS[i5], lp[0], lp[1] - 12);
+    ctx.fillStyle = accent;
+    ctx.font = '700 19px ' + FONTB;
+    ctx.fillText(r.dims[i5], lp[0], lp[1] + 12);
+  }
+}
+
+function hexA(hex, a){
+  var h = hex.replace('#','');
+  if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join('');
+  var r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+  return 'rgba('+r+','+g+','+b+','+a+')';
+}
+
+/* =========================================================
+   10. 结果分享卡（Canvas 1080×1440）
+   ========================================================= */
+function drawShare(r){
+  var a = r.animal;
+  var W = 1080, H = 1440;
+  var cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  var ctx = cv.getContext('2d');
+  var FONT = '-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+
+  ctx.fillStyle = '#FDF7F0';
+  ctx.fillRect(0,0,W,H);
+
+  var g = ctx.createLinearGradient(0,0,W,760);
+  g.addColorStop(0, a.grad[0]);
+  g.addColorStop(1, a.grad[1]);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(0,0); ctx.lineTo(W,0); ctx.lineTo(W,720);
+  ctx.bezierCurveTo(W*0.60,810, W*0.28,660, 0,745);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(255,255,255,0.30)';
+  ctx.beginPath(); ctx.arc(W-90, 130, 130, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.beginPath(); ctx.arc(70, 60, 80, 0, Math.PI*2); ctx.fill();
+
+  ctx.fillStyle = 'rgba(46,38,34,0.55)';
+  ctx.font = '500 24px ' + FONT;
+  ctx.textAlign = 'left';
+  ctx.fillText('ANIMAL PERSONA · 动物塑测试', 76, 100);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '150px ' + FONT;
+  ctx.fillText(a.emoji, W/2, 300);
+
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = 'rgba(46,38,34,0.60)';
+  ctx.font = '500 30px ' + FONT;
+  ctx.fillText('我 的 动 物 塑 是', W/2, 445);
+
+  ctx.fillStyle = '#2E2622';
+  ctx.font = '800 104px ' + FONT;
+  ctx.fillText(a.name + '塑', W/2, 548);
+
+  ctx.fillStyle = 'rgba(46,38,34,0.72)';
+  ctx.font = '500 33px ' + FONT;
+  ctx.fillText(a.tag, W/2, 606);
+
+  var pillText = '匹配度 ' + r.sim + '%';
+  ctx.font = '600 26px ' + FONT;
+  var pw = ctx.measureText(pillText).width + 60;
+  var py = 636;
+  roundRect(ctx, W/2 - pw/2, py, pw, 56, 28);
+  ctx.fillStyle = 'rgba(255,255,255,0.86)';
+  ctx.fill();
+  ctx.fillStyle = '#4A3C33';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(pillText, W/2, py + 30);
+  ctx.textBaseline = 'alphabetic';
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#3B322D';
+  ctx.font = '500 32px ' + FONT;
+  var lineH = 54, maxW = W - 152, y = 838;
+  var lines = wrapText(ctx, a.tone, maxW, 3);
+  lines.forEach(function(ln){
+    ctx.fillText(ln, 76, y);
+    y += lineH;
+  });
+
+  var CW = 434, GAP = 62, startY = 1024, rowH = 76;
+  for (var i=0;i<8;i++){
+    var col = i % 2, row = Math.floor(i/2);
+    var bx = 76 + col * (CW + GAP);
+    var by = startY + row * rowH;
+
+    ctx.fillStyle = '#5A4C43';
+    ctx.font = '500 22px ' + FONT;
+    ctx.fillText(DIMS[i], bx, by);
+
+    roundRect(ctx, bx + 100, by - 15, 214, 13, 6.5);
+    ctx.fillStyle = 'rgba(46,38,34,0.10)';
+    ctx.fill();
+
+    var vw = 214 * Math.max(0.05, r.dims[i]/100);
+    roundRect(ctx, bx + 100, by - 15, vw, 13, 6.5);
+    ctx.fillStyle = a.accent;
+    ctx.fill();
+
+    ctx.fillStyle = a.accent;
+    ctx.font = '700 21px ' + FONT;
+    ctx.textAlign = 'right';
+    ctx.fillText(r.dims[i], bx + CW, by);
+    ctx.textAlign = 'left';
+  }
+
+  ctx.textAlign = 'center';
+  ctx.font = '600 27px ' + FONT;
+  var kw = a.keys.join('   ·   ');
+  var kwW = ctx.measureText(kw).width + 84;
+  roundRect(ctx, W/2 - kwW/2, 1296, kwW, 64, 32);
+  ctx.fillStyle = hexA(a.accent, 0.14);
+  ctx.fill();
+  ctx.fillStyle = a.accent;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(kw, W/2, 1296 + 33);
+  ctx.textBaseline = 'alphabetic';
+
+  ctx.fillStyle = 'rgba(46,38,34,0.40)';
+  ctx.font = '500 24px ' + FONT;
+  ctx.fillText('20 题测出你的动物塑 · 你是哪一只？', W/2, H - 46);
+
+  var box = document.getElementById('shareBox');
+  box.innerHTML = '';
+  var img = new Image();
+  img.alt = '动物塑结果卡';
+  img.src = cv.toDataURL('image/png');
+  box.appendChild(img);
+}
+
+function roundRect(ctx, x, y, w, h, r){
+  if (w < 2*r) r = w/2;
+  if (h < 2*r) r = h/2;
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+
+function wrapText(ctx, text, maxWidth, maxLines){
+  var NO_HEAD = '，。、；：？！）】》”’%,.!?;:·';
+  var lines = [], line = '';
+  for (var i=0;i<text.length;i++){
+    var ch = text[i];
+    var test = line + ch;
+    if (ctx.measureText(test).width > maxWidth && line){
+      if (NO_HEAD.indexOf(ch) > -1){ line = test; continue; }
+      lines.push(line);
+      line = ch;
+      if (lines.length === maxLines - 1){
+        var rest = text.slice(i);
+        while (rest.length && ctx.measureText(rest + '…').width > maxWidth){
+          rest = rest.slice(0, -1);
+        }
+        if (rest.length < text.slice(i).length) rest += '…';
+        lines.push(rest);
+        return lines;
+      }
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+</script>
+</body>
+</html>
